@@ -100,19 +100,19 @@ Use Case, et le résultat en réponse HTTP. Aucune logique métier ici.
 
 ### 3. Table de correspondance entre stacks
 
-| Concept DDD                    | Spring Boot / Java                             | Laravel / PHP                                     |
-|---------------------------------|--------------------------------------------------|------------------------------------------------------|
-| Entité de domaine                | classe Java simple (POJO)                        | classe PHP simple (pas de trait Eloquent)             |
-| Value Object                     | `record` Java (immuable)                         | classe PHP `readonly` (PHP 8.2+)                      |
-| Interface de repository (port)   | interface Java dans `domain.repository`          | interface PHP dans `Domain/Repositories`              |
-| Implémentation du repository     | `@Repository` dans `infrastructure.persistence`  | classe dans `Infrastructure/Persistence`              |
-| Entité ORM                       | `@Entity` JPA, classe séparée                    | Eloquent `Model`, classe séparée                      |
-| Use Case                         | classe Java avec une méthode `execute()`         | classe PHP avec une méthode `execute()`               |
-| Injection de dépendances         | constructeur + `@Service`/`@Component`           | constructeur + binding dans le Service Provider       |
-| Câblage des interfaces           | détection automatique par Spring, ou `@Configuration` | `bind()` dans le `ServiceProvider`               |
-| Point d'entrée HTTP              | `@RestController`                                | `Controller` Laravel classique                        |
-| Validation d'entrée              | Bean Validation (`@Valid`, `@NotNull`)           | `FormRequest` avec règles `rules()`                    |
-| Événement de domaine              | classe Java, `ApplicationEventPublisher`         | classe PHP, dispatcher Laravel                         |
+| Concept DDD                    | Spring Boot / Java                                    | Laravel / PHP                                   |
+| ------------------------------ | ----------------------------------------------------- | ----------------------------------------------- |
+| Entité de domaine              | classe Java simple (POJO)                             | classe PHP simple (pas de trait Eloquent)       |
+| Value Object                   | `record` Java (immuable)                              | classe PHP `readonly` (PHP 8.2+)                |
+| Interface de repository (port) | interface Java dans `domain.repository`               | interface PHP dans `Domain/Repositories`        |
+| Implémentation du repository   | `@Repository` dans `infrastructure.persistence`       | classe dans `Infrastructure/Persistence`        |
+| Entité ORM                     | `@Entity` JPA, classe séparée                         | Eloquent `Model`, classe séparée                |
+| Use Case                       | classe Java avec une méthode `execute()`              | classe PHP avec une méthode `execute()`         |
+| Injection de dépendances       | constructeur + `@Service`/`@Component`                | constructeur + binding dans le Service Provider |
+| Câblage des interfaces         | détection automatique par Spring, ou `@Configuration` | `bind()` dans le `ServiceProvider`              |
+| Point d'entrée HTTP            | `@RestController`                                     | `Controller` Laravel classique                  |
+| Validation d'entrée            | Bean Validation (`@Valid`, `@NotNull`)                | `FormRequest` avec règles `rules()`             |
+| Événement de domaine           | classe Java, `ApplicationEventPublisher`              | classe PHP, dispatcher Laravel                  |
 
 ### 4. Règles de nommage
 
@@ -152,13 +152,6 @@ Use Case, et le résultat en réponse HTTP. Aucune logique métier ici.
 
 Sans cet outillage, la discipline d'architecture se dégrade inévitablement
 avec le temps et le nombre de développeurs (ou d'IA) qui touchent au code.
-
-### 7. Utiliser ce squelette avec une IA de génération de code
-
-Donne-lui ce README en contexte, ainsi que l'exemple complet du bounded
-context "Billing" correspondant à ta stack, puis demande explicitement de
-créer un nouveau bounded context en suivant exactement la même structure. Le
-fichier `AI_PROMPT_GUIDE.md` fournit un prompt prêt à copier-coller.
 
 ---
 
@@ -239,19 +232,19 @@ Case call, and the result into an HTTP response. No business logic here.
 
 ### 3. Stack correspondence table
 
-| DDD Concept                     | Spring Boot / Java                             | Laravel / PHP                                     |
-|-----------------------------------|--------------------------------------------------|------------------------------------------------------|
-| Domain entity                     | plain Java class (POJO)                          | plain PHP class (no Eloquent trait)                   |
-| Value Object                      | Java `record` (immutable)                        | `readonly` PHP class (PHP 8.2+)                       |
-| Repository interface (port)       | Java interface in `domain.repository`            | PHP interface in `Domain/Repositories`                |
-| Repository implementation         | `@Repository` in `infrastructure.persistence`    | class in `Infrastructure/Persistence`                 |
-| ORM entity                        | JPA `@Entity`, separate class                    | Eloquent `Model`, separate class                      |
-| Use Case                          | Java class with an `execute()` method            | PHP class with an `execute()` method                  |
-| Dependency injection              | constructor + `@Service`/`@Component`            | constructor + binding in the Service Provider         |
-| Interface wiring                  | auto-detected by Spring, or `@Configuration`     | `bind()` in the `ServiceProvider`                      |
-| HTTP entry point                  | `@RestController`                                | standard Laravel `Controller`                          |
-| Input validation                  | Bean Validation (`@Valid`, `@NotNull`)           | `FormRequest` with `rules()`                            |
-| Domain event                       | Java class, `ApplicationEventPublisher`          | PHP class, Laravel dispatcher                            |
+| DDD Concept                 | Spring Boot / Java                            | Laravel / PHP                                 |
+| --------------------------- | --------------------------------------------- | --------------------------------------------- |
+| Domain entity               | plain Java class (POJO)                       | plain PHP class (no Eloquent trait)           |
+| Value Object                | Java `record` (immutable)                     | `readonly` PHP class (PHP 8.2+)               |
+| Repository interface (port) | Java interface in `domain.repository`         | PHP interface in `Domain/Repositories`        |
+| Repository implementation   | `@Repository` in `infrastructure.persistence` | class in `Infrastructure/Persistence`         |
+| ORM entity                  | JPA `@Entity`, separate class                 | Eloquent `Model`, separate class              |
+| Use Case                    | Java class with an `execute()` method         | PHP class with an `execute()` method          |
+| Dependency injection        | constructor + `@Service`/`@Component`         | constructor + binding in the Service Provider |
+| Interface wiring            | auto-detected by Spring, or `@Configuration`  | `bind()` in the `ServiceProvider`             |
+| HTTP entry point            | `@RestController`                             | standard Laravel `Controller`                 |
+| Input validation            | Bean Validation (`@Valid`, `@NotNull`)        | `FormRequest` with `rules()`                  |
+| Domain event                | Java class, `ApplicationEventPublisher`       | PHP class, Laravel dispatcher                 |
 
 ### 4. Naming conventions
 
@@ -291,13 +284,6 @@ Case call, and the result into an HTTP response. No business logic here.
 
 Without this tooling, architectural discipline inevitably erodes over time
 as more developers (or AI assistants) touch the codebase.
-
-### 7. Using this blueprint with an AI code assistant
-
-Feed it this README, along with the complete "Billing" bounded context
-example matching your stack, then explicitly ask it to create a new bounded
-context following the exact same structure. `AI_PROMPT_GUIDE.md` provides a
-ready-to-paste prompt for that.
 
 ---
 
