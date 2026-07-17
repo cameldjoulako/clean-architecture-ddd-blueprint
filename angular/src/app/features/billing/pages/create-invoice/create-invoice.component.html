@@ -1,0 +1,28 @@
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <label>
+    Client
+    <input type="text" formControlName="clientName" />
+  </label>
+
+  <label>
+    Montant
+    <input type="number" formControlName="amount" min="0" />
+  </label>
+
+  <label>
+    Devise
+    <input type="text" formControlName="currency" maxlength="3" />
+  </label>
+
+  <button type="submit" [disabled]="submitting()">
+    {{ submitting() ? 'Creation...' : 'Creer la facture' }}
+  </button>
+
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+
+  @if (createdInvoice(); as invoice) {
+    <p>Facture {{ invoice.id }} creee pour {{ invoice.clientName }} ({{ invoice.status }})</p>
+  }
+</form>

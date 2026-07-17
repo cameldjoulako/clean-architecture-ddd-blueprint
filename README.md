@@ -5,17 +5,23 @@
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-brightgreen)
 ![PHP](https://img.shields.io/badge/PHP-8.2%2B-777bb4)
 ![Laravel](https://img.shields.io/badge/Laravel-11.x-ff2d20)
+![Angular](https://img.shields.io/badge/Angular-21%2B-dd0031)
 ![Status](https://img.shields.io/badge/status-active-success)
 
 **🇫🇷 [Français](#-français) | 🇬🇧 [English](#-english)**
 
-Reference implementation of Clean Architecture + Domain-Driven Design, applied
-identically across two backend stacks (Spring Boot/Java and Laravel/PHP), so
-the same architectural rules can be reproduced in any backend project.
-Implémentation de référence de la Clean Architecture + DDD, appliquée à
-l'identique sur deux stacks backend (Spring Boot/Java et Laravel/PHP), pour
-que les mêmes règles architecturales puissent être reproduites sur n'importe
-quel projet backend.
+Reference implementation of Clean Architecture + Domain-Driven Design,
+applied across two backend stacks (Spring Boot/Java and Laravel/PHP) and one
+frontend stack (Angular), so the same architectural principles can be
+reproduced in any project. The frontend is not a copy-paste of the backend
+layering : `angular/README.md` documents where it deliberately diverges and
+why.
+Implémentation de référence de la Clean Architecture + DDD, appliquée sur
+deux stacks backend (Spring Boot/Java et Laravel/PHP) et une stack frontend
+(Angular), pour que les mêmes principes architecturaux puissent être
+reproduits sur n'importe quel projet. Le frontend n'est pas un copier-coller
+du découpage backend : `angular/README.md` documente où et pourquoi il s'en
+écarte volontairement.
 
 ---
 
@@ -25,21 +31,32 @@ Ce dépôt est une référence d'architecture destinée à être donnée telle q
 une IA de génération de code (Claude Code, Copilot, etc.) pour qu'elle
 respecte des règles strictes et cohérentes, quel que soit le framework backend
 utilisé (Spring Boot/Java, Laravel/PHP, NestJS, Symfony...). Les principes
-sont indépendants du langage. Deux implémentations concrètes sont fournies
-dans ce dépôt à titre d'exemple : `spring-boot/` et `laravel/`, toutes les
-deux construites autour du même bounded context fictif "Billing"
+sont indépendants du langage. Trois implémentations concrètes sont fournies
+dans ce dépôt à titre d'exemple : `spring-boot/`, `laravel/` et `angular/`,
+toutes construites autour du même bounded context fictif "Billing"
 (facturation), avec un seul cas d'usage câblé de bout en bout : créer une
-facture.
+facture. `angular/` consomme réellement l'API exposée par `spring-boot/` ou
+`laravel/` : les trois dossiers forment un flux complet, pas trois exemples
+isolés.
+
+**Le frontend ne duplique pas la structure backend à l'identique.** Angular
+n'a ni base de données à cacher, ni ORM à isoler : forcer un Repository ou un
+Domain Event bus derrière une seule API HTTP ajouterait de l'indirection sans
+aucun bénéfice réel. Les sections 1 à 6 ci-dessous décrivent le modèle à 4
+couches tel qu'il s'applique au backend ; la section 7 explique le modèle
+adapté à 3 couches côté Angular, et pourquoi.
 
 ### Comment utiliser ce dépôt
 
 - **Comme référence de lecture** : parcours `README.md` (ce fichier) pour les
-  règles générales, puis `spring-boot/README.md` ou `laravel/README.md` pour
-  le détail du flux d'exécution dans la stack qui t'intéresse.
-- **Comme base de code copiable** : le dossier `spring-boot/src` ou
-  `laravel/src` peut être copié directement dans un projet réel. Chaque
-  README de stack explique le câblage nécessaire (dépendances Maven, migration
-  et Service Provider pour Laravel).
+  règles générales, puis `spring-boot/README.md`, `laravel/README.md` ou
+  `angular/README.md` pour le détail du flux d'exécution dans la stack qui
+  t'intéresse.
+- **Comme base de code copiable** : le dossier `spring-boot/src`,
+  `laravel/src` ou `angular/src` peut être copié directement dans un projet
+  réel. Chaque README de stack explique le câblage nécessaire (dépendances
+  Maven, migration et Service Provider pour Laravel, route et service pour
+  Angular).
 - **Comme contexte pour une IA** : donne ce dépôt en contexte à ton assistant
   de code, puis utilise `AI_PROMPT_GUIDE.md` pour lui demander de générer un
   nouveau bounded context en respectant exactement les mêmes règles.
@@ -153,6 +170,32 @@ Use Case, et le résultat en réponse HTTP. Aucune logique métier ici.
 Sans cet outillage, la discipline d'architecture se dégrade inévitablement
 avec le temps et le nombre de développeurs (ou d'IA) qui touchent au code.
 
+### 7. Frontend (Angular) : une adaptation, pas un copier-coller
+
+`angular/` applique les mêmes principes que les sections 1 à 6 (code métier
+isolé du framework, une seule source de vérité pour les règles, la
+Presentation ne contient aucune logique métier) mais **pas la même structure
+à 4 couches**. Le détail complet, avec le code, est dans
+[`angular/README.md`](./angular/README.md) ; voici le résumé.
+
+| Ce qui reste (mêmes principes)                          | Ce qui change (structure adaptée)                                                             |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Le Domain ne dépend d'aucun framework                     | Application + Infrastructure fusionnées dans un seul service Angular (`BillingService`)      |
+| Une seule source de vérité pour la validation métier       | Pas de port `Repository` : le service appelle `HttpClient` directement, une seule fois       |
+| La Presentation ne contient aucune règle métier             | Pas de bus d'événements générique : un service dédié et nommé si un vrai découplage s'impose |
+
+**Pourquoi.** Un Repository backend existe parce qu'il y a une vraie
+techno de persistance à cacher, avec des implémentations réellement
+interchangeables (Eloquent aujourd'hui, autre chose demain, un mock en
+test). Un Domain Event backend découple des modules qui ne doivent
+littéralement pas se connaître, parfois à travers une queue asynchrone.
+Aucune de ces deux justifications ne tient pour une feature Angular qui
+parle à une seule API : introduire ces couches quand même, ce serait forcer
+un concept backend qui n'a pas d'équivalent réel côté frontend, uniquement
+pour faire "pareil". La 4e couche redevient légitime seulement quand une
+deuxième implémentation réelle existe (ex: cache offline IndexedDB en
+parallèle du réseau) — voir `angular/README.md` pour ce cas précis.
+
 ---
 
 ## 🇬🇧 English
@@ -161,20 +204,29 @@ This repository is an architecture reference meant to be handed as-is to an
 AI code generation assistant (Claude Code, Copilot, etc.) so it follows
 strict, consistent rules regardless of the backend framework in use (Spring
 Boot/Java, Laravel/PHP, NestJS, Symfony...). The principles are
-language-agnostic. Two concrete implementations are provided as examples:
-`spring-boot/` and `laravel/`, both built around the same fictional "Billing"
-bounded context, with a single use case wired end to end: creating an
-invoice.
+language-agnostic. Three concrete implementations are provided as examples:
+`spring-boot/`, `laravel/` and `angular/`, all built around the same
+fictional "Billing" bounded context, with a single use case wired end to
+end: creating an invoice. `angular/` genuinely calls the API exposed by
+`spring-boot/` or `laravel/`: the three folders form one complete flow, not
+three isolated samples.
+
+**The frontend does not copy the backend structure as-is.** Angular has no
+database to hide and no ORM to isolate: forcing a Repository or a Domain
+Event bus behind a single HTTP API would add indirection with no real
+benefit. Sections 1 to 6 below describe the four-layer model as it applies
+to the backend; section 7 explains the adapted three-layer model on the
+Angular side, and why.
 
 ### How to use this repo
 
 - **As reading reference**: start with this `README.md` for the general
-  rules, then `spring-boot/README.md` or `laravel/README.md` for the
-  execution flow of the stack you care about.
-- **As copyable code**: the `spring-boot/src` or `laravel/src` folder can be
-  copied directly into a real project. Each stack README explains the
-  required wiring (Maven dependencies, migration and Service Provider for
-  Laravel).
+  rules, then `spring-boot/README.md`, `laravel/README.md` or
+  `angular/README.md` for the execution flow of the stack you care about.
+- **As copyable code**: the `spring-boot/src`, `laravel/src` or `angular/src`
+  folder can be copied directly into a real project. Each stack README
+  explains the required wiring (Maven dependencies, migration and Service
+  Provider for Laravel, route and service for Angular).
 - **As AI context**: feed this repo to your coding assistant, then use
   `AI_PROMPT_GUIDE.md` to ask it to generate a new bounded context following
   the exact same rules.
@@ -284,6 +336,31 @@ Case call, and the result into an HTTP response. No business logic here.
 
 Without this tooling, architectural discipline inevitably erodes over time
 as more developers (or AI assistants) touch the codebase.
+
+### 7. Frontend (Angular): an adaptation, not a copy-paste
+
+`angular/` applies the same principles as sections 1 to 6 (business code
+isolated from the framework, one single source of truth for the rules, the
+Presentation contains no business logic) but **not the same four-layer
+structure**. The full detail, with the code, is in
+[`angular/README.md`](./angular/README.md); here is the summary.
+
+| What stays (same principles)                          | What changes (adapted structure)                                                        |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Domain depends on no framework                            | Application + Infrastructure merged into a single Angular service (`BillingService`)     |
+| One single source of truth for business validation        | No `Repository` port: the service calls `HttpClient` directly, only one implementation   |
+| Presentation contains no business rule                     | No generic event bus: a dedicated, named service only if real decoupling is needed       |
+
+**Why.** A backend Repository exists because there is a real persistence
+technology to hide, with genuinely interchangeable implementations
+(Eloquent today, something else tomorrow, a mock in tests). A backend
+Domain Event decouples modules that literally must not know about each
+other, sometimes across an async queue. Neither justification holds for an
+Angular feature talking to a single API: introducing these layers anyway
+would force a backend concept with no real frontend equivalent, purely to
+"look the same". The fourth layer becomes legitimate again only once a
+second real implementation exists (e.g. an offline IndexedDB cache running
+alongside the network) — see `angular/README.md` for that exact case.
 
 ---
 
