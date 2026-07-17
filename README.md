@@ -35,9 +35,13 @@ sont indépendants du langage. Trois implémentations concrètes sont fournies
 dans ce dépôt à titre d'exemple : `spring-boot/`, `laravel/` et `angular/`,
 toutes construites autour du même bounded context fictif "Billing"
 (facturation), avec un seul cas d'usage câblé de bout en bout : créer une
-facture. `angular/` consomme réellement l'API exposée par `spring-boot/` ou
-`laravel/` : les trois dossiers forment un flux complet, pas trois exemples
-isolés.
+facture. `angular/` consomme réellement l'endpoint `POST /api/billing/invoices`
+tel qu'exposé par `laravel/` (contrat JSON snake_case) : les trois dossiers
+forment un flux complet, pas trois exemples isolés. Attention cependant,
+`spring-boot/` expose le même endpoint mais en camelCase par défaut (aucune
+`property-naming-strategy` Jackson configurée) : les deux backends ne
+renvoient pas exactement le même JSON pour ce cas d'usage. Voir
+`angular/README.md` pour brancher l'exemple frontend sur l'un ou l'autre.
 
 **Le frontend ne duplique pas la structure backend à l'identique.** Angular
 n'a ni base de données à cacher, ni ORM à isoler : forcer un Repository ou un
@@ -207,9 +211,13 @@ Boot/Java, Laravel/PHP, NestJS, Symfony...). The principles are
 language-agnostic. Three concrete implementations are provided as examples:
 `spring-boot/`, `laravel/` and `angular/`, all built around the same
 fictional "Billing" bounded context, with a single use case wired end to
-end: creating an invoice. `angular/` genuinely calls the API exposed by
-`spring-boot/` or `laravel/`: the three folders form one complete flow, not
-three isolated samples.
+end: creating an invoice. `angular/` genuinely calls `POST
+/api/billing/invoices` as exposed by `laravel/` (snake_case JSON contract):
+the three folders form one complete flow, not three isolated samples. Note
+that `spring-boot/` exposes the same endpoint but in camelCase by default (no
+Jackson `property-naming-strategy` configured): the two backends do not
+return exactly the same JSON for this use case. See `angular/README.md` to
+wire the frontend example to either one.
 
 **The frontend does not copy the backend structure as-is.** Angular has no
 database to hide and no ORM to isolate: forcing a Repository or a Domain

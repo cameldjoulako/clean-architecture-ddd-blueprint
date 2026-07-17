@@ -5,8 +5,10 @@ import { CreateInvoicePayload, Invoice, InvoiceStatus } from '../models/invoice.
 import { assertValidInvoiceDraft } from '../models/invoice.rules';
 
 // Forme brute (snake_case) renvoyee par l'API, mappee vers Invoice (camelCase).
-// Correspond exactement au contrat expose par le module Billing backend :
-// POST /api/billing/invoices (voir laravel/README.md ou spring-boot/README.md).
+// Correspond au contrat du module Billing Laravel (POST /api/billing/invoices,
+// voir laravel/README.md). Le module spring-boot/ expose le meme endpoint mais
+// en camelCase par defaut (Jackson sans property-naming-strategy) : voir
+// angular/README.md, section "Attention au contrat JSON".
 interface ApiInvoice {
   id: string;
   client_name: string;

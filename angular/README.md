@@ -1,9 +1,21 @@
 # Bounded context "Billing" en Angular
 
 Exemple complet, cablé de bout en bout, d'un cas d'usage unique : créer une
-facture. Consomme réellement le contrat exposé par les modules Billing
-`spring-boot/` et `laravel/` de ce même dépôt : `POST /api/billing/invoices`.
-Sert de référence pour créer toute nouvelle feature frontend dans le projet.
+facture, en appelant `POST /api/billing/invoices`. Sert de référence pour
+créer toute nouvelle feature frontend dans le projet.
+
+**Attention au contrat JSON, il diffère selon le backend choisi.**
+`billing.service.ts` est câblé sur le contrat **snake_case** tel qu'exposé
+par `laravel/` (`client_name`, `issued_at`, voir `InvoiceResource.php`). Le
+module `spring-boot/` expose le **même** endpoint mais en **camelCase**
+(`clientName`, `issuedAt`) : `InvoiceResponse` est un `record` Java sérialisé
+par Jackson sans configuration `property-naming-strategy`, donc dans sa casse
+par défaut. Les deux backends de ce dépôt ne renvoient donc pas exactement le
+même JSON pour un cas d'usage identique. Pour brancher cet exemple Angular
+sur `spring-boot/` tel quel, deux options : ajouter
+`spring.jackson.property-naming-strategy: SNAKE_CASE` côté Spring Boot, ou
+adapter le mapping snake_case -> camelCase dans `toDomain()` /
+`ApiCreateInvoicePayload` ci-dessous.
 
 ## Flux d'exécution
 
