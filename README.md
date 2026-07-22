@@ -61,9 +61,6 @@ adapté à 3 couches côté Angular, et pourquoi.
   réel. Chaque README de stack explique le câblage nécessaire (dépendances
   Maven, migration et Service Provider pour Laravel, route et service pour
   Angular).
-- **Comme contexte pour une IA** : donne ce dépôt en contexte à ton assistant
-  de code, puis utilise `AI_PROMPT_GUIDE.md` pour lui demander de générer un
-  nouveau bounded context en respectant exactement les mêmes règles.
 
 Aucune installation n'est nécessaire pour lire ou copier le code : il n'y a
 pas de build à lancer, ce dépôt est un gabarit, pas une application
